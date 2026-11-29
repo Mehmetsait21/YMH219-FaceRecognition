@@ -1,5 +1,4 @@
 using OpenCvSharp;
-using OpenCvSharp.Extensions;
 
 namespace FaceRecognition
 {
@@ -8,7 +7,7 @@ namespace FaceRecognition
         private YuzAlgilayici? algilayici;
         private readonly YuzTanima tanima;
         private VideoCapture? kamera;
-        private Mat? sonGoruntu;                       // Ekrandaki son görüntü
+        private Mat? sonGoruntu;                        // Ekrandaki son görüntü
         private Rect[] sonYuzler = Array.Empty<Rect>(); // Son görüntüde bulunan yüzler
 
         public Form1()
@@ -122,7 +121,7 @@ namespace FaceRecognition
             }
             sonYuzler = algilayici?.YuzleriBul(goruntu) ?? Array.Empty<Rect>();
 
-            var bitmap = BitmapConverter.ToBitmap(goruntu);
+            var bitmap = BitmapeCevir(goruntu);
             lstSonuclar.Items.Clear();
 
             using (var g = Graphics.FromImage(bitmap))
@@ -245,6 +244,15 @@ namespace FaceRecognition
                 MessageBox.Show("Örnek eklenemedi: " + ex.Message, "Hata",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        // Mat -> Bitmap: görüntü BMP olarak kodlanýp GDI+ ile okunur (ek paket gerektirmez)
+        private static Bitmap BitmapeCevir(Mat goruntu)
+        {
+            Cv2.ImEncode(".bmp", goruntu, out byte[] veri);
+            using var akis = new MemoryStream(veri);
+            using var gecici = new Bitmap(akis);
+            return new Bitmap(gecici);   // Akýþtan baðýmsýz bir kopya döndür
         }
 
         private void DurumYaz(string mesaj) => lblDurum.Text = mesaj;
